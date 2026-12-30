@@ -1,0 +1,24 @@
+[package]
+name = "sigchain-guest"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+guest = []
+field-inline = ["jolt/field-inline"]
+
+[dependencies]
+jolt = { package = "jolt-sdk", git = "https://github.com/a16z/jolt", rev = "74452229dc7aca119fa2346aee58b1cd64b4b321", features = ["guest-std"] }
+jolt-inlines-sha2 = { git = "https://github.com/a16z/jolt", rev = "74452229dc7aca119fa2346aee58b1cd64b4b321" }
+ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["alloc", "fast"] }
+
+[lib]
+test = false
+doctest = false
+bench = false
+
+[[bin]]
+name = "sigchain-guest"
+path = "src/main.rs"
+test = false
+bench = false

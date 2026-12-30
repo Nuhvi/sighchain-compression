@@ -1,0 +1,39 @@
+[package]
+name = "sigchain-jolt"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+members = ["guest"]
+
+[features]
+field-inline = ["jolt-sdk/field-inline", "guest/field-inline"]
+
+[profile.release]
+debug = 1
+codegen-units = 1
+lto = "fat"
+
+# Same as release but without fat LTO, for faster edit/compile cycles.
+[profile.build-fast]
+inherits = "release"
+lto = "off"
+debug = 0
+incremental = true
+
+[dependencies]
+jolt-sdk = { git = "https://github.com/a16z/jolt", rev = "74452229dc7aca119fa2346aee58b1cd64b4b321", features = ["host"] }
+jolt-inlines-sha2 = { git = "https://github.com/a16z/jolt", rev = "74452229dc7aca119fa2346aee58b1cd64b4b321", features = ["host"] }
+guest = { package = "sigchain-guest", path = "./guest" }
+ed25519-dalek = "=2.2.0"
+sha2 = "=0.10.9"
+serde = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
+
+[patch.crates-io]
+ark-bls12-381 = { git = "https://github.com/a16z/arkworks-algebra", branch = "dev/twist-shout" }
+ark-bn254 = { git = "https://github.com/a16z/arkworks-algebra", branch = "dev/twist-shout" }
+ark-ff = { git = "https://github.com/a16z/arkworks-algebra", branch = "dev/twist-shout" }
+ark-ec = { git = "https://github.com/a16z/arkworks-algebra", branch = "dev/twist-shout" }
+ark-serialize = { git = "https://github.com/a16z/arkworks-algebra", branch = "dev/twist-shout" }

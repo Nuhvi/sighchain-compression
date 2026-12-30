@@ -1,2 +1,6 @@
 /target
 /methods/guest/target
+/jolt/target
+/jolt/guest/target
+
+.DS_Store

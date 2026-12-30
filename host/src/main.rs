@@ -90,8 +90,60 @@ struct Args {
     reuse_proof: bool,
 }
 
+const HELP: &str = "\
+Sigchain compression benchmark (RISC Zero)
+
+USAGE:
+  cargo run --release -- <WORKLOAD> [OPTIONS]
+  cargo run --release -- help
+
+WORKLOADS:
+  native        Native validation only (no proof)
+  single        Prove one event (same as `compress --n 1`)
+  compress      Prove a whole sigchain in one shot (default)
+  extend        Prove one event at a time with RISC Zero assumption chaining
+  verify-many   Prove --sigchains independent chains, benchmark verification
+
+OPTIONS:
+  --n, --events <N>  Number of events in one sigchain (200 B each). Default 4;
+                     default 1 for single and verify-many. chain bytes = 200 * N.
+  --sigchains <K>    Number of independent sigchains for verify-many (default 1)
+  --mode <M>         Proof mode: groth16 (default), succinct, composite
+  --rounds <R>       Verification timing rounds (default 10)
+  --reuse-proof      verify-many: prove one chain and reuse its proof
+  --no-proof         Skip proving (native timing / no receipt)
+  -h, --help, help   Show this help
+
+EXAMPLES:
+  cargo run --release -- native --n 128
+  RISC0_DEV_MODE=1 cargo run --release -- single --mode groth16
+  RISC0_DEV_MODE=1 cargo run --release -- compress --n 128 --mode groth16
+  cargo run --release -- extend --n 2 --mode succinct
+  cargo run --release -- verify-many --sigchains 64 --n 1 --mode groth16 --reuse-proof
+
+PREREQUISITES:
+  RISC Zero guest toolchain: install rzup, then run `rzup install rust`.
+    curl -L https://risczero.com/install | bash
+    export PATH=\"$HOME/.risc0/bin:$PATH\"
+  Groth16 receipts need Docker.
+  Jolt version of this benchmark: `cd jolt && cargo run --profile build-fast -- help`
+";
+
+fn print_help() {
+    print!("{HELP}");
+}
+
 fn parse_args() -> Args {
     let args: Vec<String> = std::env::args().collect();
+    if args.len() == 1
+        || args
+            .iter()
+            .skip(1)
+            .any(|a| matches!(a.as_str(), "help" | "-h" | "--help"))
+    {
+        print_help();
+        std::process::exit(0);
+    }
     let mut workload = None;
     let mut n = None;
     let mut sigchains = 1usize;
@@ -128,7 +180,7 @@ fn parse_args() -> Args {
             }
             "--no-proof" => no_proof = true,
             "--reuse-proof" => reuse_proof = true,
-            other => panic!("unknown arg {other}"),
+            other => panic!("unknown arg {other} (try `help`)"),
         }
         i += 1;
     }
